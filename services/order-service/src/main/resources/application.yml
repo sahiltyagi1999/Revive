@@ -1,0 +1,40 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orders_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+grpc:
+  client:
+    cart-service:
+      address: ${CART_SERVICE_GRPC_ADDRESS:static://localhost:9093}
+      negotiation-type: plaintext
+    payment-service:
+      address: ${PAYMENT_SERVICE_GRPC_ADDRESS:static://localhost:9095}
+      negotiation-type: plaintext
+
+app:
+  kafka:
+    payment-topic: ${PAYMENT_EVENTS_TOPIC:payment.events}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
